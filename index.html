@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tự học Linux</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --bg2: #171b24;
+    --bg3: #1e2330;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --muted: #8890a4;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+
+    --c1: #3dd68c; /* teal - stage 1 */
+    --c2: #60a5fa; /* blue - stage 2 */
+    --c3: #a78bfa; /* purple - stage 3 */
+    --c4: #fbbf24; /* amber - stage 4 */
+    --c5: #f87171; /* coral - stage 5 */
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 2.5rem 2rem 0;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+  }
+  header h1 span { color: var(--c1); }
+  header p {
+    color: var(--muted);
+    margin-top: 0.6rem;
+    font-size: 14px;
+    max-width: 520px;
+  }
+
+  /* ── Progress bar ── */
+  .progress-row {
+    display: flex;
+    gap: 6px;
+    margin: 1.8rem 0 0;
+  }
+  .progress-seg {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--border2);
+    transition: background 0.3s;
+  }
+
+  /* ── Tab nav ── */
+  .tab-nav {
+    display: flex;
+    gap: 2px;
+    padding: 1.2rem 2rem 0;
+    max-width: 960px;
+    margin: 0 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+    border-bottom: none;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--bg2); }
+  .tab-btn.active {
+    background: var(--bg2);
+    border-color: var(--border2);
+    border-bottom: 1px solid var(--bg2);
+    color: #fff;
+  }
+  .tab-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .d1 { background: var(--c1); }
+  .d2 { background: var(--c2); }
+  .d3 { background: var(--c3); }
+  .d4 { background: var(--c4); }
+  .d5 { background: var(--c5); }
+
+  /* ── Main area ── */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 2rem 4rem;
+  }
+  .tab-content {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 0 10px 10px 10px;
+    padding: 2rem 2.2rem;
+    display: none;
+  }
+  .tab-content.active { display: block; }
+
+  /* ── Stage header ── */
+  .stage-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .stage-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .stage-header .meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .stage-header .meta span { color: var(--text); }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+
+  /* ── Concept list ── */
+  .concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .concept-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    transition: border-color 0.2s;
+  }
+  .concept-card:hover { border-color: var(--border2); }
+  .concept-card .cmd {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .concept-card .desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── Code blocks ── */
+  .code-block {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .code-header .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .copy-btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--border2); }
+  pre {
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c9d1e0;
+  }
+  .c-green { color: #3dd68c; }
+  .c-blue  { color: #60a5fa; }
+  .c-amber { color: #fbbf24; }
+  .c-muted { color: #5a6278; }
+  .c-purple{ color: #a78bfa; }
+  .c-coral { color: #f87171; }
+
+  /* ── Tips ── */
+  .tip-box {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+  .tip-box.info  { background: rgba(96,165,250,0.07); border: 1px solid rgba(96,165,250,0.18); }
+  .tip-box.warn  { background: rgba(251,191,36,0.07);  border: 1px solid rgba(251,191,36,0.2); }
+  .tip-box.good  { background: rgba(61,214,140,0.07);  border: 1px solid rgba(61,214,140,0.18); }
+  .tip-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+
+  /* ── Steps ── */
+  .steps { list-style: none; counter-reset: step; margin-bottom: 2rem; }
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .steps li:last-child { border-bottom: none; }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .steps li .content strong {
+    display: block;
+    color: #fff;
+    margin-bottom: 3px;
+    font-size: 14px;
+  }
+  .steps li .content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; margin-bottom: 2rem; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s;
+  }
+  .checklist li:hover { color: var(--text); }
+  .checklist li.done { color: #4a5166; text-decoration: line-through; }
+  .check-box {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    border: 1px solid var(--border2);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .done .check-box { background: var(--active-color, #3dd68c); border-color: transparent; color: #0f1117; }
+
+  /* ── Nav buttons ── */
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0.5rem 1.2rem;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+  }
+  .nav-btn:hover { background: var(--bg3); }
+  .nav-btn.primary {
+    color: #0f1117;
+    border-color: transparent;
+  }
+  .nav-btn.primary:hover { filter: brightness(1.1); }
+
+  @media (max-width: 600px) {
+    header, .tab-nav, main { padding-left: 1rem; padding-right: 1rem; }
+    .tab-content { padding: 1.4rem 1.2rem; }
+    .concept-grid { grid-template-columns: 1fr 1fr; }
+    .tab-btn { font-size: 12px; padding: 0.5rem 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Lộ trình tự học · 5 giai đoạn</p>
+  <h1>Học Linux<br><span>từng bước một</span></h1>
+  <p>Hướng dẫn thực hành — từ mở terminal lần đầu đến quản trị server.</p>
+  <div class="progress-row" id="progressRow"></div>
+</header>
+
+<div class="tab-nav" id="tabNav"></div>
+
+<main>
+  <!-- ─────────────────── STAGE 1 ─────────────────── -->
+  <div class="tab-content active" id="tab-0">
+    <div class="stage-header">
+      <span class="stage-badge" style="background:rgba(61,214,140,0.12);color:var(--c1);">G.đoạn 1</span>
+      <div>
+        <h2>Làm quen với Linux</h2>
+        <p class="meta">⏱ <span>1–2 tuần</span> &nbsp;·&nbsp; Không cần kinh nghiệm trước</p>
+      </div>
+    </div>
+
+    <div class="tip-box good">
+      <span class="tip-icon">🐧</span>
+      <span>Bắt đầu với <strong>Ubuntu 24.04 LTS</strong> — cộng đồng lớn, nhiều tài liệu, giao diện thân thiện. Chạy thật hoặc trong VirtualBox đều được.</span>
+    </div>
+
+    <p class="section-title">Cài đặt từng bước</p>
+    <ol class="steps">
+      <li>
+        <span class="step-num" style="background:rgba(61,214,140,0.15);color:var(--c1)">1</span>
+        <div class="content">
+          <strong>Tải Ubuntu ISO</strong>
+          <p>Vào <code>ubuntu.com/download/desktop</code> → tải file <code>.iso</code> (khoảng 5GB).</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(61,214,140,0.15);color:var(--c1)">2</span>
+        <div class="content">
+          <strong>Tạo máy ảo với VirtualBox</strong>
+          <p>Cài VirtualBox → New → Linux/Ubuntu 64-bit → RAM 2GB+ → Disk 20GB+.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(61,214,140,0.15);color:var(--c1)">3</span>
+        <div class="content">
+          <strong>Cài Ubuntu vào máy ảo</strong>
+          <p>Gắn file ISO → khởi động → chọn "Install Ubuntu" → làm theo hướng dẫn.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-num" style="background:rgba(61,214,140,0.15);color:var(--c1)">4</span>
+        <div class="content">
+          <strong>Mở Terminal lần đầu</strong>
+          <p>Nhấn <code>Ctrl + Alt + T</code> → thấy dấu nhắc <code>$</code> là thành công rồi!</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="section-title">Cấu trúc thư mục quan trọng</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">filesystem tree</span><button class="copy-btn" onclick="copyCode(this)">/</button></div>
+      <pre><span class="c-green">/</span>               ← Thư mục gốc (root)
+<span class="c-blue">├── home/</span>          ← Thư mục cá nhân của user (<span class="c-amber">~/</span>)
+│   └── tenban/
+<span class="c-blue">├── etc/</span>            ← File cấu hình hệ thống
+<span class="c-blue">├── var/</span>            ← Log, dữ liệu thay đổi liên tục
+<span class="c-blue">├── usr/</span>            ← Phần mềm cài đặt
+<span class="c-blue">├── tmp/</span>            ← File tạm (xoá khi khởi động lại)
+<span class="c-blue">├── bin/</span>            ← Lệnh cơ bản (ls, cp, mv…)
+<span class="c-blue">└── dev/</span>            ← Thiết bị phần cứng</pre>
+    </div>
+
+    <p class="section-title">Checklist giai đoạn 1</p>
+    <ul class="checklist" data-color="#3dd68c">
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Cài Ubuntu trong VirtualBox thành công</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Biết mở và đóng Terminal</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Hiểu cấu trúc thư mục /home, /etc, /var</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Gõ lệnh đầu tiên: <code>whoami</code></li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Biết cách tắt / khởi động lại máy bằng lệnh</li>
+    </ul>
+
+    <div class="nav-row">
+      <button class="nav-btn primary" style="background:var(--c1)" onclick="goTab(1)">Giai đoạn tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────── STAGE 2 ─────────────────── -->
+  <div class="tab-content" id="tab-1">
+    <div class="stage-header">
+      <span class="stage-badge" style="background:rgba(96,165,250,0.12);color:var(--c2);">G.đoạn 2</span>
+      <div>
+        <h2>Lệnh cơ bản</h2>
+        <p class="meta">⏱ <span>2–3 tuần</span> &nbsp;·&nbsp; Thực hành hàng ngày, mỗi ngày 30 phút</p>
+      </div>
+    </div>
+
+    <div class="tip-box info">
+      <span class="tip-icon">💡</span>
+      <span>Luật vàng: gõ <strong><code>man &lt;lệnh&gt;</code></strong> để đọc tài liệu chính thức, hoặc <strong><code>tldr &lt;lệnh&gt;</code></strong> để xem ví dụ nhanh.</span>
+    </div>
+
+    <p class="section-title">Các lệnh cần nắm</p>
+    <div class="concept-grid">
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">ls -la</div><div class="desc">Liệt kê file, hiện file ẩn và chi tiết quyền</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">cd ~</div><div class="desc">Di chuyển về thư mục home</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">pwd</div><div class="desc">Hiện đường dẫn thư mục hiện tại</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">mkdir</div><div class="desc">Tạo thư mục mới</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">cp / mv</div><div class="desc">Sao chép / di chuyển file hoặc thư mục</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">rm -rf</div><div class="desc">Xoá file/thư mục (cẩn thận!)</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">cat / less</div><div class="desc">Đọc nội dung file</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">grep</div><div class="desc">Tìm kiếm văn bản trong file</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">find</div><div class="desc">Tìm file theo tên, kích thước, ngày</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">echo</div><div class="desc">In text ra terminal</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">history</div><div class="desc">Xem lại lịch sử lệnh đã gõ</div></div>
+      <div class="concept-card"><div class="cmd" style="color:var(--c2)">clear</div><div class="desc">Xoá màn hình terminal</div></div>
+    </div>
+
+    <p class="section-title">Pipe và redirect — chìa khóa của Linux</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">pipe & redirect examples</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted"># | (pipe): kết quả lệnh trước → đầu vào lệnh sau</span>
+ls -la <span class="c-green">|</span> grep ".txt"        <span class="c-muted"># lọc chỉ file .txt</span>
+cat log.txt <span class="c-green">|</span> grep "ERROR"   <span class="c-muted"># tìm dòng lỗi</span>
+ps aux <span class="c-green">|</span> grep "nginx"       <span class="c-muted"># xem tiến trình nginx</span>
+
+<span class="c-muted"># > ghi đè file, >> thêm vào cuối file</span>
+echo "xin chào" <span class="c-green">></span>  hello.txt    <span class="c-muted"># ghi mới (xoá cũ)</span>
+echo "thêm dòng" <span class="c-green">>></span> hello.txt   <span class="c-muted"># thêm vào cuối</span>
+
+<span class="c-muted"># Kết hợp pipe nhiều tầng</span>
+cat /var/log/syslog <span class="c-green">|</span> grep "error" <span class="c-green">|</span> tail -20</pre>
+    </div>
+
+    <div class="tip-box warn">
+      <span class="tip-icon">⚠️</span>
+      <span><strong><code>rm -rf</code></strong> xoá vĩnh viễn, không vào Thùng rác. Gõ cẩn thận, đặc biệt khi dùng <code>sudo</code>.</span>
+    </div>
+
+    <p class="section-title">Checklist giai đoạn 2</p>
+    <ul class="checklist" data-color="#60a5fa">
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Điều hướng thư mục thoải mái bằng cd, ls, pwd</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Tạo, copy, move, xoá file và thư mục</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Tìm kiếm text bằng grep</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Hiểu và dùng được pipe (|)</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Redirect output ra file (> và >>)</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Đọc tài liệu bằng man hoặc tldr</li>
+    </ul>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goTab(0)">← Quay lại</button>
+      <button class="nav-btn primary" style="background:var(--c2)" onclick="goTab(2)">Giai đoạn tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────── STAGE 3 ─────────────────── -->
+  <div class="tab-content" id="tab-2">
+    <div class="stage-header">
+      <span class="stage-badge" style="background:rgba(167,139,250,0.12);color:var(--c3);">G.đoạn 3</span>
+      <div>
+        <h2>Quản lý hệ thống</h2>
+        <p class="meta">⏱ <span>3–4 tuần</span> &nbsp;·&nbsp; Kiến thức nền tảng để dùng Linux thật sự</p>
+      </div>
+    </div>
+
+    <p class="section-title">Quản lý user và quyền hạn</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">user & permission</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted"># Thông tin user</span>
+whoami                   <span class="c-muted"># tên user hiện tại</span>
+id                       <span class="c-muted"># UID, GID của user</span>
+sudo su                  <span class="c-muted"># chuyển sang root</span>
+
+<span class="c-muted"># Tạo / xoá user</span>
+sudo useradd -m alice    <span class="c-muted"># tạo user alice</span>
+sudo passwd alice        <span class="c-muted"># đặt mật khẩu</span>
+sudo userdel -r alice    <span class="c-muted"># xoá user</span>
+
+<span class="c-muted"># Quyền file — đọc bằng ls -l</span>
+<span class="c-purple">-rwxr-xr--</span> 1 user group size date file
+ <span class="c-green">↑↑↑</span>  <span class="c-blue">↑↑↑</span>  <span class="c-amber">↑↑↑</span>
+owner  group  others
+
+chmod <span class="c-green">755</span> script.sh      <span class="c-muted"># owner: rwx, others: r-x</span>
+chmod <span class="c-green">+x</span>  script.sh      <span class="c-muted"># thêm quyền execute</span>
+chown alice:alice file   <span class="c-muted"># đổi chủ sở hữu</span></pre>
+    </div>
+
+    <p class="section-title">Quản lý tiến trình</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">process management</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre>top                      <span class="c-muted"># monitor realtime (q để thoát)</span>
+htop                     <span class="c-muted"># đẹp hơn top (cài: sudo apt install htop)</span>
+ps aux                   <span class="c-muted"># liệt kê tất cả tiến trình</span>
+ps aux | grep firefox    <span class="c-muted"># tìm tiến trình firefox</span>
+
+kill <span class="c-coral">1234</span>               <span class="c-muted"># dừng tiến trình PID 1234</span>
+kill -9 <span class="c-coral">1234</span>            <span class="c-muted"># buộc dừng ngay lập tức</span>
+pkill firefox            <span class="c-muted"># dừng theo tên</span>
+
+<span class="c-muted"># Chạy tiến trình nền</span>
+./script.sh <span class="c-green">&</span>            <span class="c-muted"># chạy nền</span>
+nohup ./script.sh <span class="c-green">&</span>      <span class="c-muted"># chạy nền, không dừng khi logout</span></pre>
+    </div>
+
+    <p class="section-title">Quản lý phần mềm (apt)</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">package management</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre>sudo apt update           <span class="c-muted"># cập nhật danh sách gói</span>
+sudo apt upgrade          <span class="c-muted"># nâng cấp tất cả phần mềm</span>
+sudo apt install htop     <span class="c-muted"># cài phần mềm</span>
+sudo apt remove htop      <span class="c-muted"># gỡ phần mềm</span>
+apt search "text editor"  <span class="c-muted"># tìm kiếm gói</span>
+apt show nginx            <span class="c-muted"># thông tin chi tiết gói</span></pre>
+    </div>
+
+    <p class="section-title">Checklist giai đoạn 3</p>
+    <ul class="checklist" data-color="#a78bfa">
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Tạo, xoá user và đặt mật khẩu</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Hiểu ký hiệu quyền rwx và chmod 755</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Dùng top/htop để xem tiến trình</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Kill tiến trình theo PID</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Cài và gỡ phần mềm bằng apt</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Tạo cronjob chạy script theo lịch</li>
+    </ul>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goTab(1)">← Quay lại</button>
+      <button class="nav-btn primary" style="background:var(--c3)" onclick="goTab(3)">Giai đoạn tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────── STAGE 4 ─────────────────── -->
+  <div class="tab-content" id="tab-3">
+    <div class="stage-header">
+      <span class="stage-badge" style="background:rgba(251,191,36,0.12);color:var(--c4);">G.đoạn 4</span>
+      <div>
+        <h2>Shell Scripting</h2>
+        <p class="meta">⏱ <span>3–4 tuần</span> &nbsp;·&nbsp; Tự động hoá mọi thứ lặp đi lặp lại</p>
+      </div>
+    </div>
+
+    <div class="tip-box good">
+      <span class="tip-icon">🚀</span>
+      <span>Shell script là siêu năng lực của Linux. Mọi tác vụ lặp đi lặp lại đều có thể script hóa — backup, báo cáo, deploy.</span>
+    </div>
+
+    <p class="section-title">Script đầu tiên của bạn</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">hello.sh</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted">#!/bin/bash</span>
+<span class="c-muted"># Dòng đầu luôn là shebang — chỉ định dùng bash</span>
+
+<span class="c-muted"># Biến (không có khoảng trắng quanh dấu =)</span>
+TEN<span class="c-green">=</span>"Linux"
+NGAY<span class="c-green">=$(</span>date +%Y-%m-%d<span class="c-green">)</span>
+
+echo "Xin chào $TEN!"
+echo "Hôm nay là $NGAY"
+
+<span class="c-muted"># Điều kiện if</span>
+<span class="c-blue">if</span> [ -f "/etc/hosts" ]; <span class="c-blue">then</span>
+  echo "File hosts tồn tại"
+<span class="c-blue">else</span>
+  echo "Không tìm thấy"
+<span class="c-blue">fi</span></pre>
+    </div>
+
+    <p class="section-title">Vòng lặp</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">loops.sh</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted"># Vòng lặp for — duyệt danh sách</span>
+<span class="c-blue">for</span> i <span class="c-blue">in</span> 1 2 3 4 5; <span class="c-blue">do</span>
+  echo "Lần thứ $i"
+<span class="c-blue">done</span>
+
+<span class="c-muted"># For duyệt file</span>
+<span class="c-blue">for</span> file <span class="c-blue">in</span> /home/user/*.txt; <span class="c-blue">do</span>
+  echo "Xử lý: $file"
+<span class="c-blue">done</span>
+
+<span class="c-muted"># While loop</span>
+DEM<span class="c-green">=</span>0
+<span class="c-blue">while</span> [ $DEM -lt 5 ]; <span class="c-blue">do</span>
+  echo "Đếm: $DEM"
+  DEM<span class="c-green">=$((</span>DEM + 1<span class="c-green">))</span>
+<span class="c-blue">done</span></pre>
+    </div>
+
+    <p class="section-title">Script thực tế — backup tự động</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">backup.sh</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted">#!/bin/bash</span>
+NGUON<span class="c-green">=</span>"/home/user/documents"
+DICH<span class="c-green">=</span>"/backup"
+NGAY<span class="c-green">=$(</span>date +%Y%m%d_%H%M<span class="c-green">)</span>
+
+mkdir -p "$DICH"
+tar -czf "$DICH/backup_$NGAY.tar.gz" "$NGUON"
+
+<span class="c-blue">if</span> [ $? -eq 0 ]; <span class="c-blue">then</span>
+  echo "✓ Backup thành công: backup_$NGAY.tar.gz"
+<span class="c-blue">else</span>
+  echo "✗ Backup thất bại!" >&2
+  exit 1
+<span class="c-blue">fi</span>
+
+<span class="c-muted"># Xoá backup cũ hơn 7 ngày</span>
+find "$DICH" -name "backup_*.tar.gz" -mtime +7 -delete
+echo "Đã dọn backup cũ."</pre>
+    </div>
+
+    <p class="section-title">Checklist giai đoạn 4</p>
+    <ul class="checklist" data-color="#fbbf24">
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Viết và chạy script .sh đầu tiên</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Dùng biến, điều kiện if/else</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Viết vòng lặp for và while</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Nhận tham số đầu vào ($1, $2…)</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Viết script backup tự động</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Đặt lịch script chạy bằng cron</li>
+    </ul>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goTab(2)">← Quay lại</button>
+      <button class="nav-btn primary" style="background:var(--c4);color:#1a1000" onclick="goTab(4)">Giai đoạn tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ─────────────────── STAGE 5 ─────────────────── -->
+  <div class="tab-content" id="tab-4">
+    <div class="stage-header">
+      <span class="stage-badge" style="background:rgba(248,113,113,0.12);color:var(--c5);">G.đoạn 5</span>
+      <div>
+        <h2>Mạng &amp; Server</h2>
+        <p class="meta">⏱ <span>4–6 tuần</span> &nbsp;·&nbsp; Từ máy cá nhân đến quản trị server thực tế</p>
+      </div>
+    </div>
+
+    <p class="section-title">SSH — kết nối server từ xa</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">ssh basics</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted"># Kết nối server</span>
+ssh user@192.168.1.10
+ssh user@server.com -p 2222    <span class="c-muted"># port khác</span>
+
+<span class="c-muted"># Tạo SSH key (an toàn hơn mật khẩu)</span>
+ssh-keygen -t ed25519 -C "email@example.com"
+ssh-copy-id user@server.com   <span class="c-muted"># copy key lên server</span>
+
+<span class="c-muted"># Copy file qua SSH</span>
+scp file.txt user@server.com:/home/user/
+scp -r folder/ user@server.com:/var/www/</pre>
+    </div>
+
+    <p class="section-title">Firewall với UFW</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">ufw firewall</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre>sudo ufw enable              <span class="c-muted"># bật firewall</span>
+sudo ufw status              <span class="c-muted"># xem trạng thái</span>
+sudo ufw allow 22            <span class="c-muted"># cho phép SSH</span>
+sudo ufw allow 80            <span class="c-muted"># cho phép HTTP</span>
+sudo ufw allow 443           <span class="c-muted"># cho phép HTTPS</span>
+sudo ufw deny 3306           <span class="c-muted"># chặn MySQL từ ngoài</span>
+sudo ufw delete allow 80     <span class="c-muted"># xoá rule</span></pre>
+    </div>
+
+    <p class="section-title">Nginx web server</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">nginx setup</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre>sudo apt install nginx
+sudo systemctl start nginx
+sudo systemctl enable nginx   <span class="c-muted"># tự khởi động khi boot</span>
+sudo systemctl status nginx   <span class="c-muted"># kiểm tra trạng thái</span>
+
+<span class="c-muted"># File cấu hình site</span>
+sudo nano /etc/nginx/sites-available/mysite.conf
+
+<span class="c-muted"># Kích hoạt site</span>
+sudo ln -s /etc/nginx/sites-available/mysite.conf \
+           /etc/nginx/sites-enabled/
+sudo nginx -t                 <span class="c-muted"># kiểm tra cú pháp config</span>
+sudo systemctl reload nginx</pre>
+    </div>
+
+    <p class="section-title">Docker cơ bản</p>
+    <div class="code-block">
+      <div class="code-header"><span class="label">docker basics</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-muted"># Cài Docker</span>
+curl -fsSL https://get.docker.com | bash
+sudo usermod -aG docker $USER
+
+<span class="c-muted"># Lệnh cơ bản</span>
+docker pull nginx              <span class="c-muted"># tải image</span>
+docker run -d -p 80:80 nginx  <span class="c-muted"># chạy container</span>
+docker ps                      <span class="c-muted"># xem container đang chạy</span>
+docker stop <span class="c-coral">abc123</span>           <span class="c-muted"># dừng container</span>
+docker logs <span class="c-coral">abc123</span>           <span class="c-muted"># xem log</span>
+docker exec -it <span class="c-coral">abc123</span> bash  <span class="c-muted"># vào trong container</span></pre>
+    </div>
+
+    <p class="section-title">Checklist giai đoạn 5</p>
+    <ul class="checklist" data-color="#f87171">
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Kết nối SSH tới server từ xa</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Tạo và dùng SSH key thay mật khẩu</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Cấu hình UFW firewall cơ bản</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Cài và cấu hình Nginx</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Hiểu systemctl start/stop/enable/status</li>
+      <li onclick="toggleCheck(this)"><span class="check-box"></span>Chạy được container Docker đầu tiên</li>
+    </ul>
+
+    <div class="tip-box good" style="margin-top:1.5rem">
+      <span class="tip-icon">🎉</span>
+      <span>Hoàn thành cả 5 giai đoạn? Bạn đã có nền tảng Linux vững chắc. Bước tiếp: học <strong>Ansible</strong>, <strong>Docker Compose</strong>, hoặc thi chứng chỉ <strong>LFCS / RHCSA</strong>.</span>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goTab(3)">← Quay lại</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const STAGES = [
+  { label: "Làm quen",   color: "#3dd68c", dot: "d1" },
+  { label: "Lệnh cơ bản",color: "#60a5fa", dot: "d2" },
+  { label: "Hệ thống",   color: "#a78bfa", dot: "d3" },
+  { label: "Scripting",  color: "#fbbf24", dot: "d4" },
+  { label: "Mạng & Server",color:"#f87171",dot: "d5" },
+];
+
+let active = 0;
+
+function buildNav() {
+  const nav = document.getElementById('tabNav');
+  const pr  = document.getElementById('progressRow');
+  STAGES.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.innerHTML = `<span class="tab-dot ${s.dot}"></span>G${i+1}. ${s.label}`;
+    btn.onclick = () => goTab(i);
+    nav.appendChild(btn);
+
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    seg.id = 'seg-' + i;
+    pr.appendChild(seg);
+  });
+  updateProgress();
+}
+
+function goTab(i) {
+  document.querySelectorAll('.tab-content').forEach((el, idx) => {
+    el.classList.toggle('active', idx === i);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+    btn.classList.toggle('active', idx === i);
+  });
+  active = i;
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateProgress() {
+  STAGES.forEach((s, i) => {
+    const seg = document.getElementById('seg-' + i);
+    seg.style.background = i <= active ? s.color : '';
+    seg.style.opacity = i === active ? '1' : i < active ? '0.5' : '';
+  });
+}
+
+function toggleCheck(li) {
+  li.classList.toggle('done');
+  const box = li.querySelector('.check-box');
+  const color = li.closest('.checklist').dataset.color;
+  if (li.classList.contains('done')) {
+    box.textContent = '✓';
+    li.style.setProperty('--active-color', color);
+  } else {
+    box.textContent = '';
+  }
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'đã copy!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+buildNav();
+</script>
+</body>
+</html>
